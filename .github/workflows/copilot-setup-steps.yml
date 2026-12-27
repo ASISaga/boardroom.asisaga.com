@@ -1,0 +1,34 @@
+name: Copilot setup steps
+
+on:
+  workflow_dispatch:
+  push:
+    paths: [.github/workflows/copilot-setup-steps.yml]
+  pull_request:
+    paths: [.github/workflows/copilot-setup-steps.yml]
+
+jobs:
+  copilot-setup-steps:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+
+      # The theme, read-only, beside the repo: lint-scss-mixins.js and
+      # build-with-theme.sh both look for it at ../theme.asisaga.com.
+      - name: Check out the theme
+        run: git clone --depth 1 https://github.com/ASISaga/theme.asisaga.com ../theme.asisaga.com
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      # No lockfile is committed, and today's resolution of @copilotkit/sdk-js
+      # has a peer conflict, so a plain install fails.
+      - run: npm install --no-audit --no-fund --legacy-peer-deps
+
+      # Production builds with the github-pages gem set: Jekyll 3.10, Ruby Sass 3.7.
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - run: gem install --no-document github-pages webrick

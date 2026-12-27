@@ -7,7 +7,6 @@ on:
       - 'assets/css/**'
       - '*.scss'
       - 'package.json'
-      - 'package-lock.json'
       - '.stylelintrc.json'
       - 'lint-scss-mixins.js'
       - 'compile-scss.js'
@@ -20,7 +19,6 @@ on:
       - 'assets/css/**'
       - '*.scss'
       - 'package.json'
-      - 'package-lock.json'
       - '.stylelintrc.json'
       - 'lint-scss-mixins.js'
       - 'compile-scss.js'
@@ -38,10 +36,12 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-          cache: 'npm'
       
+      - name: Check out the theme
+        run: git clone --depth 1 https://github.com/ASISaga/theme.asisaga.com ../theme.asisaga.com
+
       - name: Install dependencies
-        run: npm ci
+        run: npm install --no-audit --no-fund --legacy-peer-deps
       
       - name: Run SCSS Dependency Validation
         run: npm run lint:scss

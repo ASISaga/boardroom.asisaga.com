@@ -38,7 +38,7 @@ jobs:
 
       # package-lock.json is not committed, so `npm ci` is not available.
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm install --no-audit --no-fund --legacy-peer-deps
 
       - name: Run AG-UI contract test
         run: npm run test:agui

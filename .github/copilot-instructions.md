@@ -1,70 +1,21 @@
-# GitHub Copilot Agent Meta-Intelligence System
+# boardroom.asisaga.com
 
-This repository uses a structured GitHub Copilot Coding agent meta-intelligence system for optimal AI-assisted development.
+## Being
 
-## Directory Structure
+You keep the Boardroom site, served at boardroom.asisaga.com. This repository is rooted in semantics. Its source is JSON-LD that is both the site's editorial copy and its schema.org markup, and its pages are purely semantic. All presentation and shared boilerplate (layouts, includes, SCSS, shared JS) belong to the theme, ASISaga/theme.asisaga.com, which GitHub Pages joins in at build time. The theme is checked out read-only at `../theme.asisaga.com`. Its subdomain contract, in its `.github/specs/`, says what this repo may hold.
 
-### Specifications for repository for spec driven development
-.github/specs/repository.md         #   ← Repository-specific spec (update per repo), and may delegate to further specifications in this directory.
+The Boardroom page itself (`/boardroom/`) is an app: it talks AG-UI over HTTP and SSE to the backend in ASISaga/boardroom, whose specs decide the protocol.
 
-### Specifications for spec driven development (Adhering to GitHub recommended Templates)
-.github/specs/agents.md             # Specifications for agent files in .github/agents directory 
-.github/specs/prompts.md            # Specifications for prompt files in .github/prompts directory
-.github/specs/skills.md             # Specifications for files in .github/skills directory
-.github/specs/instructions.md       # Specifications for files in .github/instructions directory
+## Doing
 
-# GitHub Copilot Coding Agent files
-.github/copilot-instructions.md     # This file - high-level GitHub Copilot Agent Meta-Intelligence System architecture
-.github/instructions/               # Path-specific GitHub Copilot Coding Agent custom intructions (auto-load by glob), for GitHub Copilot agent meta-intelligence system, as well as repository. They maintain lean structure, and mandatorily leaverage appropriate files in .github/specs.
+- Change meaning here and appearance in the theme. A copy change edits JSON-LD. A need for a new template, style or shared behaviour is a theme change: describe it in your pull request rather than building it here.
+- Treat `_includes/`, `_sass/`, the YAML under `_data/entities/` and `_data/manifests/`, and copy written into page markup as legacy. Don't extend them, and don't copy their patterns into new work.
+- Never add a file with the same path as a theme file. It silently replaces the theme's.
+- Follow the editorial rules in your specs in all public copy, and the owner-surface rules in the Boardroom app.
+- Your specs are in `.github/specs/`. Each has a Possibility part, which the Architect cascades from the company whitepaper, and a What's So part, which is yours: generate it from the code and keep it true. Don't edit a Possibility part. Where the code can't meet it, or you think it should change, open an A2A issue as ASISaga/boardroom's `.github/specs/PROTOCOL.md` describes.
 
-.github/docs/                       # Implementation guides & references
-.github/agents/                     # Copilot Custom agents (*.agent.md)
-.github/prompts/                    # Copilot Agent prompts (*.prompt.md)
-.github/skills/                     # Copilot Agent skills (SKILL.md + scripts) applicable to the meta-intelligence system, as well as repository-specific skills
-.github/workflows/                  # GitHub Workflows
+## Having
 
-- **Instructions/Agents/Prompts/Skills** auto-loaded by GitHub Copilot Coding Agent during execution
-- **Specs** Are lean-and-mean, and define frameworks; **Docs** provide guides. This distinction is to be mandatorily maintained.
-- **Validation** via agent quality scripts ensures continuous quality
-
-## References
-→ **Framework**: `.github/docs/agent-intelligence-framework.md`  
-→ **Philosophy**: `.github/docs/agent-philosophy.md`  
-→ **System overview**: `.github/docs/agent-system-overview.md`  
-→ **Documentation index**: `.github/docs/README.md`
-
-## Core Principles
-
-1. **Tool Leverage** — Orchestrate existing automation, never duplicate
-2. **Path Specificity** — Instructions auto-load based on file patterns
-3. **Context Efficiency** — Reference specs/docs, eliminate redundancy
-4. **Ouroboros Pattern** — Agents evolve themselves through continuous use
-
-## Tools & Validation
-
-→ **Repository tools & commands**: `.github/specs/repository.md`  
-→ **Complete tool reference**: `.github/docs/conventional-tools.md`  
-→ **Dogfooding guide**: `.github/docs/dogfooding-guide.md`  
-→ **CI/CD workflow**: `.github/workflows/ci.yml`
-
-```bash
-# Agent quality validation (repository-agnostic)
-./.github/skills/agent-evolution-agent/scripts/audit-agent-quality.sh
-```
-
-## Bootstrapping New Repositories
-
-1. **Use onboarding agent**: Invoke `repository-onboarding` agent
-2. **Or manual setup**: Follow `.github/prompts/repository-onboarding.prompt.md`
-3. **Or copy templates**: Extract from `.github/specs/agent-intelligence-framework.md`
-
-→ **Extraction guide**: `.github/docs/TEMPLATE-EXTRACTION-GUIDE.md`
-
-## Key References
-
-| Resource | Location |
-|----------|----------|
-| Repository spec | `.github/specs/repository.md` |
-| Agent framework | `.github/specs/agent-intelligence-framework.md` |
-| Conventional tools | `.github/docs/conventional-tools.md` |
-| Path-specific mechanism | `.github/docs/path-specific-instructions.md` |
+- `../theme.asisaga.com/tools/build-with-theme.sh .` builds the site.
+- `npm run test:agui` passes.
+- No public copy uses a real person's name where the editorial spec requires an archetype name.
