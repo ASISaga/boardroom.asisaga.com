@@ -44,9 +44,9 @@ This repository uses a structured GitHub Copilot Coding agent meta-intelligence 
   should exist — the Possibility wins over the code. Never resolve either
   silently.
 - **A2A is GitHub issues only**, under the contract in boardroom
-  `.github/specs/PROTOCOL.md` (From, To, Kind, Cites). Work reaches you as
-  a `task` issue; answer with one pull request that closes it and ends
-  with the ledger that file names.
+  `.github/specs/PROTOCOL.md` (From, To, Kind, Cites), cascaded from
+  whitepaper §9.5. Work reaches you as a `task` issue; answer with one pull
+  request that closes it and ends with the ledger of changed file names.
 
 ## Core Principles
 

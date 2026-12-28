@@ -1,17 +1,21 @@
 # _data Directory Specification
 
-**Version**: 3.0.0  
-**Status**: Active  
-**Last Updated**: 2026-04-11  
+**Version**: 3.1.0
+**Status**: Active
+**Last Updated**: 2026-12-28
 **Applies To**: `_data/**` in businessinfinity.asisaga.com
 
 ---
 
 ## Overview
 
-The `_data/` directory is a **Relational Knowledge Graph** for all website content on businessinfinity.asisaga.com. Content is decomposed into atomic **Entity Collections** with persistent UIDs, a global **Ontological Source of Truth**, and **Page Manifests** that subscribe to entity UIDs rather than hosting local text strings.
+The `_data/` directory currently uses a **hybrid data model**. Entity
+collections, an ontology, and page manifests form a relational content graph
+for some pages; shared YAML files and individual breakthrough JSON files also
+remain. The graph is therefore not the source of every page's content, and the
+v3 migration is not complete.
 
-This architecture enforces:
+The entity/manifest subset is organized as follows:
 
 | Layer | What it contains | Where it lives |
 |-------|-----------------|---------------|
@@ -21,13 +25,13 @@ This architecture enforces:
 | **Section Components** | Reusable HTML templates that resolve entity UIDs | `_includes/sections/*.html` |
 | **Manifest Renderer** | Iterates manifests and dispatches to section components | `_includes/manifest-renderer.html` |
 
-### Key principles
+### Entity/manifest design goals
 
-1. **Zero Redundancy (DRY)** — any single piece of copy exists in exactly one location within `_data/`.
-2. **Unique Identification** — every content fragment has a persistent UID for relational cross-referencing.
+1. **Reduced duplication** — the entity/manifest model keeps reusable copy in entity collections; it does not guarantee that all site copy is stored once.
+2. **Unique identification** — entities in the collections use UIDs for relational cross-referencing.
 3. **Semantic Integrity** — strict separation between Message (Entity Collections) and Structure (HTML/Liquid).
 4. **Manifest-Driven Orchestration** — pages subscribe to entity UIDs via manifests; intent dictates component selection.
-5. **Multi-Endpoint Scalability** — the same entities can be rendered across different subdomains or formats without modification.
+5. These patterns apply to the entity/manifest subset, not every file in `_data/`.
 
 ---
 
@@ -35,7 +39,9 @@ This architecture enforces:
 
 ### File-level schema (`_schema`)
 
-Every data file begins with a `_schema` block:
+Entity collections and manifests use a `_schema` block. Several other current
+data files, including `_data/site.yml`, `_data/ui.yml`, and
+`_data/workflows.yml`, do not have one.
 
 ```yaml
 _schema:
@@ -125,7 +131,7 @@ sections:
 
 ```
 _data/
-├── ontology.yml                      # Global source of truth (brand, legal, contacts)
+├── ontology.yml                      # Ontological data
 │
 ├── entities/                         # Atomic entity collections
 │   ├── concepts.yml                  # Core philosophical concepts (10 entities)
@@ -150,15 +156,16 @@ _data/
 │   ├── startup2.yml                  # /startup2/ manifest
 │   └── trust.yml                     # /trust/ manifest
 │
-├── agents.yml                        # C-suite agent catalogue (shared)
-├── business_infinity.yml             # Product overview (shared)
+├── agents.yml                        # Shared agent data
+├── business_infinity.yml             # Shared product data
 ├── nav.json                          # Site-wide navigation links
-├── products.yml                      # Product catalogue (shared)
-├── workflows.yml                     # Workflow definitions (shared)
+├── products.yml                      # Shared product data
+├── site.yml                          # Shared site data
+├── ui.yml                            # Shared UI data
+├── workflows.yml                     # Workflow data
 │
-└── breakthroughs/                    # /breakthroughs/ (one file per breakthrough)
-    ├── index.yml                     # Breakthroughs index page copy
-    └── *.json                        # Individual breakthrough data
+└── breakthroughs/                    # Individual breakthrough JSON files
+    └── *.json
 ```
 
 ---
@@ -245,7 +252,7 @@ Available in `_includes/sections/`:
 Before committing `_data/` changes:
 
 - [ ] YAML file is valid (no indentation errors)
-- [ ] File starts with `_schema:` block
+- [ ] Entity collection, manifest, and ontology files retain their `_schema:` block
 - [ ] Entity UIDs are unique within their collection
 - [ ] Manifest entity_ref UIDs exist in the referenced entity_collection
 - [ ] No HTML markup in data values
@@ -265,17 +272,16 @@ for f in _data/entities/*.yml _data/manifests/*.yml _data/ontology.yml; do grep 
 
 ---
 
-## Migration from v2.0
+## Migration status
 
-The v3.0 schema replaces page-coupled data files with an entity-centric knowledge graph:
+The v3 entity/manifest structure coexists with shared and page-oriented data;
+the migration is partial:
 
-| v2.0 (page-coupled) | v3.0 (entity-centric) |
-|---------------------|----------------------|
-| One data file per page | Entity collections + page manifests |
-| Content duplicated across pages | Single source of truth per entity |
-| Pages embed data references | Pages subscribe to entity UIDs |
-| Page-specific includes | Reusable section components |
-| No cross-referencing | Persistent UIDs enable relational queries |
+- Entity collections and manifests are present under `_data/entities/` and
+  `_data/manifests/`.
+- Shared YAML and breakthrough JSON remain alongside them.
+- Do not assume every page uses a manifest or every content fragment has a
+  persistent UID.
 
 ---
 
