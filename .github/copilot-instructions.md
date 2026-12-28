@@ -33,6 +33,21 @@ This repository uses a structured GitHub Copilot Coding agent meta-intelligence 
 → **System overview**: `.github/docs/agent-system-overview.md`  
 → **Documentation index**: `.github/docs/README.md`
 
+## Working with the Architect and other repositories
+
+- **Possibility and What's So.** A spec that says Possibility at its top
+  is the Architect's: never edit it. Raise a change to it only as a
+  `proposal` issue in ASISaga/architect-agent, with the file, section and
+  evidence. Everything else under `.github/specs/`, `repository.md` first,
+  is What's So: yours, kept true from the code in the same pull request.
+- **Source of truth**: what exists — the code wins over What's So. What
+  should exist — the Possibility wins over the code. Never resolve either
+  silently.
+- **A2A is GitHub issues only**, under the contract in boardroom
+  `.github/specs/PROTOCOL.md` (From, To, Kind, Cites). Work reaches you as
+  a `task` issue; answer with one pull request that closes it and ends
+  with the ledger that file names.
+
 ## Core Principles
 
 1. **Tool Leverage** — Orchestrate existing automation, never duplicate
