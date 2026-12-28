@@ -8,7 +8,7 @@
 
 The Business Infinity application frontend — conversational Boardroom interface for AI-powered business governance. Jekyll static site deployed on GitHub Pages, backed by `boardroom` Azure Functions at `cloud.businessinfinity.asisaga.com`, consuming `mind.asisaga.com` MCP Apps for agent mind state and human governance.
 
-Whitepaper: `boardroom-whitepaper-v4.md` §6 — Layer 5: Copilot Agent Organization
+Whitepaper: ASISaga/architect-agent `whitepaper/boardroom-whitepaper.md` §9 — Layer 5: Copilot Agent Organization. What the owner sees and does: `owner-surface.md`.
 
 ---
 

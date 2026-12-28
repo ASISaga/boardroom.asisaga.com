@@ -41,6 +41,8 @@ This directory contains specifications and frameworks for the agent intelligence
 ### Repository-Specific Specifications
 
 - **`website.md`** - Website content and editorial specification
+
+- **`owner-surface.md`** - What the owner sees and does on the Boardroom page
   - Editorial framework: copy, markup, and informational architecture
   - Archetype naming conventions and legal compliance
   - Copyright requirements and disclaimer placement
