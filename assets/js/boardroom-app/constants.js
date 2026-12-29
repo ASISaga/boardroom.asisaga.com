@@ -86,21 +86,6 @@ export const CLIENT_LOG_SHOW_LABEL = 'Show browser library lines';
 // placeholder is sent until the hydrate's RUN_STARTED reveals it.
 export const PENDING_THREAD_ID = 'boardroom:pending';
 
-/**
- * Speaker relay panel (purpose-agent#37, boardroom#79): one collapsible
- * section per relay field. The values hold user and company data, so they
- * are only ever set as textContent.
- */
-export const RELAY_PANEL_SUMMARY = 'Model call / Inference';
-export const RELAY_SECTIONS = [['inference', 'Inference']];
-export const RELAY_IDENTIFIER_LABELS = [
-    ['turn_id', 'Turn'], ['actor', 'Speaker'], ['attempt', 'Attempt'],
-    ['prompt_chars', 'Prompt length (chars)'], ['prompt_sha', 'Prompt sha256 (12)'],
-    ['otel_trace_id', 'Trace id'],
-];
-export const FOUNDRY_TRACE_URL = 'https://ai.azure.com/tracing?traceId=';
-export const FOUNDRY_TRACE_LINK_TEXT = 'Open in Foundry Traces';
-
 // Legacy 403 detail for a tenant with no active registry entry:
 // "this organization is not registered for Boardroom (error_id <32-hex>)".
 // Fallback only, for a backend that predates the structured error body
@@ -127,13 +112,9 @@ export const NOTE_SOURCES = {
     'unregistered-organization': 'Boardroom auth',
 };
 
-/**
- * Owner's agenda view (boardroom-orchestration spec 21; issue #73). The
- * owner's only power is a veto, inside the veto window from `decided_at`.
- * Titles, decisions and reasons are untrusted CXO text: textContent only.
- */
+/** Owner's read-only agenda view (boardroom-orchestration spec 21; issue #73). */
 export const AGENDA_BUTTON_LABEL = 'Agenda';
-export const AGENDA_HEADING = 'Agenda: decisions and veto';
+export const AGENDA_HEADING = 'Agenda: decisions';
 export const AGENDA_DECISIONS_HEADING = 'Pending and recent decisions';
 export const AGENDA_DIGEST_HEADING = 'Decided below the board since it last met (consent digest)';
 export const AGENDA_EMPTY_DECISIONS = 'No pending or recent decisions.';
@@ -141,15 +122,8 @@ export const AGENDA_EMPTY_DIGEST = 'Nothing decided below the board is waiting t
 export const AGENDA_DISABLED = 'The agenda is not switched on for this company.';
 export const AGENDA_UNAVAILABLE = 'The agenda is not available yet.';
 export const AGENDA_LOADING = 'Loading the agenda…';
-export const AGENDA_VETO_REASON_LABEL = 'Reason for the veto (binds the item’s next discussion)';
-export const AGENDA_VETO_SUBMIT = 'Veto';
-export const AGENDA_VETO_DONE = 'Vetoed: the item is back on the agenda with your reason.';
-export const AGENDA_VETO_CLOSED = 'The veto window has closed; the veto was refused.';
-export const AGENDA_VETO_FAILED = 'The veto could not be recorded.';
-// Placeholder default (spec 21 R7 `veto_window_hours`) when the view omits it.
-export const AGENDA_DEFAULT_VETO_WINDOW_HOURS = 24;
 export const AGENDA_STATUS_LABELS = {
-    pending: 'Pending (waiting out the veto window)',
+    pending: 'Pending',
     effective: 'Effective',
     vetoed: 'Vetoed',
     called_in: 'Called in to the board',

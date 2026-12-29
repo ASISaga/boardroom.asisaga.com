@@ -376,9 +376,6 @@ export class TraceView {
             // The card carries the speaker's words: the bubble is not shown twice.
             bubble.hidden = true;
             bubble.dataset.boardroomRepeats = 'failure';
-            // An operator's Mind / Prompt / Inference panel stays with the failure.
-            const relay = bubble.querySelector('.boardroom-relay');
-            if (relay) box.appendChild(relay);
             bubble.after(box);
         } else {
             messagesEl.appendChild(box);

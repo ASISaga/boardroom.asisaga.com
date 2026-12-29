@@ -1,13 +1,12 @@
 /**
  * The owner's view of the Boardroom agenda (boardroom-orchestration spec 21,
  * issue #73): pending and recent decisions with their level, deciders,
- * times, status and veto window left; the consent digest; and a veto with a
- * reason. Opened from the admin-only "Agenda" header button.
+ * times and status, and the consent digest. Opened from the admin-only
+ * "Agenda" header button.
  *
- * Data comes from F (GET {api}/agenda, POST {api}/agenda/veto) through
- * CopilotKitClient. Titles, decisions and reasons are untrusted CXO text:
- * they are only ever set as textContent, never parsed as HTML. O is the
- * authority on the veto window; the panel only hides a veto O would refuse.
+ * Data comes from F (GET {api}/agenda) through CopilotKitClient. Titles,
+ * decisions and reasons are untrusted CXO text: they are only ever set as
+ * textContent, never parsed as HTML.
  */
 
 import {
@@ -19,28 +18,14 @@ import {
     AGENDA_DISABLED,
     AGENDA_UNAVAILABLE,
     AGENDA_LOADING,
-    AGENDA_VETO_REASON_LABEL,
-    AGENDA_VETO_SUBMIT,
-    AGENDA_VETO_DONE,
-    AGENDA_VETO_CLOSED,
-    AGENDA_VETO_FAILED,
     AGENDA_STATUS_LABELS,
     AGENDA_LEVEL_LABELS,
-    MAX_USER_TEXT_CHARS,
 } from './constants.js';
 import {
     normalizeAgendaView,
-    vetoWindowLeftMs,
-    canVeto,
-    formatWindowLeft,
     digestLine,
     digestMoreLine,
-    vetoReason,
 } from './agenda-model.js';
-
-// Refresh the windows left while the panel is open (in place, so a veto
-// reason being typed is kept).
-const TICK_MS = 60 * 1000;
 
 function el(tag, className, textValue) {
     const node = document.createElement(tag);
@@ -60,18 +45,11 @@ export class AgendaPanel {
         this.app = app;
         this.root = null;
         this.view = null;
-        this.clockOffset = 0;
-        this.timer = null;
         this.loading = null;
     }
 
     get isOpen() {
         return !!this.root && !this.root.hidden;
-    }
-
-    /** The server's clock, so the window left does not depend on the browser's. */
-    now() {
-        return Date.now() + this.clockOffset;
     }
 
     toggle() {
@@ -84,15 +62,10 @@ export class AgendaPanel {
         this.ensureRoot();
         this.root.hidden = false;
         this.app.querySelector('[data-boardroom-agenda-toggle]')?.setAttribute('aria-expanded', 'true');
-        if (!this.timer) this.timer = setInterval(() => this.tick(), TICK_MS);
         await this.load();
     }
 
     close() {
-        if (this.timer) {
-            clearInterval(this.timer);
-            this.timer = null;
-        }
         if (this.root) this.root.hidden = true;
         this.app.querySelector('[data-boardroom-agenda-toggle]')?.setAttribute('aria-expanded', 'false');
     }
@@ -143,9 +116,7 @@ export class AgendaPanel {
         this.loading = (async () => {
             try {
                 const body = await client.fetchAgenda();
-                const requestedAt = Date.now();
                 this.view = normalizeAgendaView(body);
-                this.clockOffset = this.view.now !== null ? this.view.now - requestedAt : 0;
                 this.setStatus(this.view.enabled ? '' : AGENDA_DISABLED);
                 this.render();
             } catch (error) {
@@ -182,10 +153,8 @@ export class AgendaPanel {
             this.bodyEl.replaceChildren();
             return;
         }
-        const nowMs = this.now();
-
         const decisions = el('ol', 'boardroom-agenda__decisions');
-        view.decisions.forEach((d) => decisions.appendChild(this.renderDecision(d, nowMs)));
+        view.decisions.forEach((d) => decisions.appendChild(this.renderDecision(d)));
 
         const digest = el('ul', 'boardroom-agenda__digest');
         view.digest.decisions.forEach((d) => digest.appendChild(el('li', 'boardroom-agenda__digest-line', digestLine(d))));
@@ -200,28 +169,13 @@ export class AgendaPanel {
         );
     }
 
-    /** Update each window left in place; drop a veto form once its window closes. */
-    tick() {
-        if (!this.bodyEl || !this.view?.enabled) return;
-        const nowMs = this.now();
-        this.view.decisions.forEach((d) => {
-            const li = [...this.bodyEl.querySelectorAll('.boardroom-agenda__decision')]
-                .find((node) => node.dataset.item === d.item);
-            if (!li) return;
-            const windowEl = li.querySelector('.boardroom-agenda__window');
-            if (windowEl) windowEl.textContent = formatWindowLeft(vetoWindowLeftMs(d, nowMs, this.view.vetoWindowHours));
-            if (!canVeto(d, nowMs, this.view.vetoWindowHours)) li.querySelector('.boardroom-agenda__veto')?.remove();
-        });
-    }
-
-    renderDecision(d, nowMs) {
+    renderDecision(d) {
         const li = el('li', 'boardroom-agenda__decision');
         li.dataset.status = d.status;
         li.dataset.item = d.item;
         li.appendChild(el('div', 'boardroom-agenda__item', `[${d.item}] ${d.title}`));
 
         const fields = el('dl', 'boardroom-agenda__fields');
-        const left = vetoWindowLeftMs(d, nowMs, this.view.vetoWindowHours);
         [
             ['Decision', d.text],
             ['Reason', d.reason],
@@ -231,10 +185,8 @@ export class AgendaPanel {
             ['Decided', formatTime(d.decidedAt)],
             ['Effective', formatTime(d.effectiveAt)],
             ['Status', AGENDA_STATUS_LABELS[d.status] || d.status],
-            ['Veto window', formatWindowLeft(left)],
         ].forEach(([label, value]) => {
             const valueEl = el('dd', 'boardroom-agenda__value', value || '—');
-            if (label === 'Veto window') valueEl.classList.add('boardroom-agenda__window');
             fields.append(el('dt', 'boardroom-agenda__label', label), valueEl);
         });
         li.appendChild(fields);
@@ -245,68 +197,7 @@ export class AgendaPanel {
             const by = reversal.by ? ` by ${reversal.by}` : '';
             li.appendChild(el('p', 'boardroom-agenda__reversal', `${who}${by}: ${reversal.reason}`));
         }
-
-        if (canVeto(d, nowMs, this.view.vetoWindowHours)) li.appendChild(this.renderVetoForm(d));
         return li;
-    }
-
-    renderVetoForm(d) {
-        const form = el('form', 'boardroom-agenda__veto');
-        const id = `boardroom-agenda-veto-${d.item.replace(/\W/g, '-')}`;
-        const label = el('label', 'boardroom-agenda__veto-label', AGENDA_VETO_REASON_LABEL);
-        label.htmlFor = id;
-        const reason = el('textarea', 'boardroom-agenda__veto-reason');
-        reason.id = id;
-        reason.name = 'reason';
-        reason.required = true;
-        reason.maxLength = MAX_USER_TEXT_CHARS;
-        reason.rows = 2;
-        const submit = el('button', 'boardroom-agenda__veto-submit', AGENDA_VETO_SUBMIT);
-        submit.type = 'submit';
-        form.append(label, reason, submit);
-        form.addEventListener('submit', (event) => {
-            event.preventDefault();
-            this.veto(d, reason.value, submit);
-        });
-        return form;
-    }
-
-    /**
-     * Veto a decision with a reason. Allowed only inside the window; O
-     * refuses outside it (409 `veto_window_closed`) and the view reloads.
-     * @returns {Promise<boolean>} true when the veto was recorded.
-     */
-    async veto(decision, reasonValue, submitEl = null) {
-        const reason = vetoReason(reasonValue);
-        if (!reason) {
-            this.app.showToast('A reason is required to veto a decision', 'warning');
-            return false;
-        }
-        if (!canVeto(decision, this.now(), this.view?.vetoWindowHours)) {
-            this.app.showToast(AGENDA_VETO_CLOSED, 'warning');
-            this.render();
-            return false;
-        }
-        if (submitEl) submitEl.disabled = true;
-        try {
-            await this.app.copilotKit.vetoDecision(decision.item, reason, decision.decidedAt);
-            this.app.showToast(AGENDA_VETO_DONE, 'success');
-            await this.load();
-            return true;
-        } catch (error) {
-            if (error?.code === 'veto_window_closed') {
-                this.app.showToast(AGENDA_VETO_CLOSED, 'warning');
-                await this.load();
-                return false;
-            }
-            if (error?.status !== 401 && error?.status !== 403) {
-                this.app.showToast(AGENDA_VETO_FAILED, 'error');
-            }
-            this.handleError(error, AGENDA_VETO_FAILED);
-            return false;
-        } finally {
-            if (submitEl) submitEl.disabled = false;
-        }
     }
 }
 

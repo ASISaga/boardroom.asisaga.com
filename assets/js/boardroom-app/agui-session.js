@@ -79,9 +79,6 @@ export class AguiSession {
             this.app.messageView.finalizeBubble(messageId, fullContent);
             this.app.traceView.onBubbleFinished(messageId);
         };
-        this.app.copilotKit.onSpeakerRelay = (relay, messageId) => {
-            this.app.messageView.renderSpeakerRelay(messageId, relay);
-        };
         this.app.copilotKit.onError = (error, runId) => {
             this.app.runStatus.clearInterjectionFor(runId);
             this.app.runStatus.clearDeliberating(runId);

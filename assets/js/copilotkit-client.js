@@ -17,15 +17,11 @@
  * never followed by RUN_FINISHED; a stream that closes without either is
  * failed as a RunError (code 'StreamTruncated').
  *
- * Speaker relay (purpose-agent#37, boardroom#79): a CUSTOM `speaker_relay`
- * event carries a speaker's hydrated Mind context, exact LLM prompt and raw
- * inference ({actor, mind_context, prompt, inference}). It arrives before
- * that speaker's text events, or on its own later; it is matched to the
- * speaker's message in the run and reported through onSpeakerRelay, never
- * onCustomEvent. A missing or unrecognised relay is nothing to show.
+ * Legacy `speaker_relay` CUSTOM events are discarded before protocol hooks
+ * see them; the frontend does not consume Mind context, prompts, or inference.
  *
  * The SSE body is read incrementally from response.body, so RUN_STARTED,
- * keepalive comments and speaker events are handled as they arrive; never
+ * keepalive comments and events are handled as they arrive; never
  * read it with response.text()/json(), which buffers until the turn ends.
  *
  * Turn trace (visible board, issue #75): a `boardroom.trace.v1` entry arrives
@@ -39,26 +35,18 @@
  * - AgUiHttp: ids, the /auth/status and /agenda URLs, request headers, HTTP errors
  * - SseReader: incremental SSE body reader
  * - AgUiRun: per-run state (AbortController, step, message buffers)
- * - SpeakerRelay / SpeakerRelayTracker: speaker relay normalising and matching
  * - JsonPatch: STATE_DELTA application
  */
 
 import { AgUiHttp } from './copilotkit/agui-http.js';
 import { AgUiRun } from './copilotkit/agui-run.js';
 import { JsonPatch } from './copilotkit/json-patch.js';
-import { SpeakerRelay } from './copilotkit/speaker-relay.js';
 import { SseReader } from './copilotkit/sse-reader.js';
 import { TRACE_EVENT, traceEntryOf } from './boardroom-app/trace-model.js';
 
 export class CopilotKitClient {
   /** RUN_ERROR message for a stream that closed without a terminal event. */
   static TRUNCATED_STREAM_MESSAGE = 'The boardroom stream ended before the turn completed';
-
-  /** CUSTOM event name of the speaker relay (Mind context / prompt / inference). */
-  static SPEAKER_RELAY_EVENT = SpeakerRelay.EVENT;
-
-  /** Speaker relay value keys, in display order. */
-  static RELAY_FIELDS = SpeakerRelay.FIELDS;
 
   /** CUSTOM event name of a turn trace entry (boardroom.trace.v1). */
   static TRACE_EVENT = TRACE_EVENT;
@@ -127,7 +115,6 @@ export class CopilotKitClient {
     this.onStreamChunk = null;   // (chunk, messageId, runId) => void
     this.onMessageStart = null;  // (messageId, agentName?, runId) => void
     this.onMessageEnd = null;    // (messageId, fullContent, runId) => void
-    this.onSpeakerRelay = null;  // (relay, messageId, runId) => void  ({actor, mind_context, prompt, inference}; strings or null)
     this.onRunFinished = null;   // (finalContent, runId) => void  (never after RUN_ERROR)
     this.onError = null;         // (error, runId?) => void  (error.code from RUN_ERROR or the HTTP error body)
   }
@@ -208,7 +195,7 @@ export class CopilotKitClient {
 
   /**
    * GET {api}/agenda: the owner's view of the company's agenda: recent
-   * decisions with their status and veto window, and the consent digest.
+   * decisions with their status and the consent digest.
    * The company comes from the token, never from the page (INV-5).
    * @returns {Promise<object>} The parsed view body.
    */
@@ -220,29 +207,6 @@ export class CopilotKitClient {
       throw await CopilotKitClient._httpError(response, 'Boardroom agenda error');
     }
     return response.json();
-  }
-
-  /**
-   * POST {api}/agenda/veto: the owner vetoes an item's latest decision, with
-   * a reason. F calls O's `Agenda.veto(handle, by="owner", reason, now)`;
-   * outside the veto window it refuses (409, code `veto_window_closed`).
-   * @param {string} item       - The item handle, `item.N`.
-   * @param {string} reason     - Why; binds the item's next discussion.
-   * @param {string} [decidedAt] - The vetoed decision's `decided_at`, so a
-   *   decision recorded since the view was loaded is not vetoed by mistake.
-   * @returns {Promise<object>} The response body (the updated decision).
-   */
-  async vetoDecision(item, reason, decidedAt) {
-    const body = { item: String(item), reason: String(reason) };
-    if (decidedAt) body.decided_at = String(decidedAt);
-    const headers = await this._buildHeaders({ Accept: 'application/json' });
-    const response = await fetch(`${this.agendaUrl}/veto`, {
-      method: 'POST', headers, cache: 'no-store', body: JSON.stringify(body),
-    });
-    if (!response.ok) {
-      throw await CopilotKitClient._httpError(response, 'Boardroom veto error');
-    }
-    return response.json().catch(() => ({}));
   }
 
   /** `{api}/agenda`, a sibling of the runtime's `/ag-ui` path. */
@@ -317,9 +281,9 @@ export class CopilotKitClient {
    * @param {string} userMessage - The user's text input
    * @param {object} [options]   - Additional options (context, headers, etc.)
    * @param {string} [options.source] - Envelope source of the run (default 'agui')
-   * @returns {Promise<{runId: string, result: *, messages: Array<{id, name, content, relay?}>}>}
+   * @returns {Promise<{runId: string, result: *, messages: Array<{id, name, content}>}>}
    *   The run's RUN_FINISHED.result and one assistant message per
-   *   messageId/speaker (with its speaker relay, when one was received). Rejects with the RUN_ERROR (error.code, error.runId)
+   *   messageId/speaker. Rejects with the RUN_ERROR (error.code, error.runId)
    *   when the run fails.
    */
   async sendMessage(userMessage, options = {}) {
@@ -453,6 +417,7 @@ export class CopilotKitClient {
         console.debug('[CopilotKit] Ignoring event after run end:', event.type);
         return;
       }
+      if (event.type === 'CUSTOM' && event.name === 'speaker_relay') return;
       if (this.onProtocolEvent) {
         try {
           this.onProtocolEvent(event, run.runId, run.source);
@@ -502,24 +467,6 @@ export class CopilotKitClient {
     if (this.onRunFinished) this.onRunFinished(content, run.runId);
   }
 
-  /** See SpeakerRelay.normalize: {actor, mind_context, prompt, inference}, or null. */
-  static speakerRelay(value) {
-    return SpeakerRelay.normalize(value);
-  }
-
-  /** Match a speaker_relay to the speaker's message in this run (or hold it until it starts). */
-  _handleSpeakerRelay(value, run) {
-    const delivery = run.relays.receive(value, run.step);
-    if (delivery) this._deliverRelay(run, delivery.messageId, delivery.relay);
-  }
-
-  _deliverRelay(run, messageId, relay) {
-    const done = run.messages.find((m) => m.id === messageId);
-    if (done) done.relay = { ...relay };
-    if (this.onSpeakerRelay) this.onSpeakerRelay({ ...relay }, messageId, run.runId);
-  }
-
-  /** Open a speaker's message; a relay that arrived before it is delivered now. */
   _startMessage(messageId, agentName, run) {
     run.messageBuffer[messageId] = '';
     const speaker = agentName ?? run.step;
@@ -527,8 +474,6 @@ export class CopilotKitClient {
     if (this.onMessageStart) {
       this.onMessageStart(messageId, speaker, run.runId);
     }
-    const pending = run.relays.messageStarted(speaker, messageId);
-    if (pending) this._deliverRelay(run, messageId, pending);
   }
 
   _emitToolCall(id) {
@@ -601,10 +546,7 @@ export class CopilotKitClient {
         // every speaker's deltas joined into one assistant message.
         if (full) {
           const message = this._addMessage('assistant', full, { id: event.messageId, name: speaker });
-          const relay = run.relays.forMessage(event.messageId);
-          run.messages.push({
-            id: message.id, name: speaker, content: full, ...(relay ? { relay: { ...relay } } : {}),
-          });
+          run.messages.push({ id: message.id, name: speaker, content: full });
         }
         if (this.onMessageEnd) {
           this.onMessageEnd(event.messageId, full, run.runId);
@@ -725,10 +667,7 @@ export class CopilotKitClient {
         return null;
       }
       case 'CUSTOM':
-        if (event.name === SpeakerRelay.EVENT) {
-          this._handleSpeakerRelay(event.value, run);
-          return null;
-        }
+        if (event.name === 'speaker_relay') return null;
         if (this.onCustomEvent) this.onCustomEvent(event.name, event.value, run.runId);
         return null;
 

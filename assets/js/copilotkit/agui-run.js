@@ -5,7 +5,6 @@
  */
 
 import { AgUiHttp } from './agui-http.js';
-import { SpeakerRelayTracker } from './speaker-relay.js';
 
 export class AgUiRun {
   /** @param {string} source - Envelope source ('agui', 'hydrate', …). */
@@ -17,7 +16,6 @@ export class AgUiRun {
     this.messageBuffer = {};     // messageId -> accumulated text
     this.speakers = {};          // messageId -> speaker
     this.messages = [];          // completed assistant messages, one per messageId
-    this.relays = new SpeakerRelayTracker();
     this.finished = false;       // RUN_FINISHED or RUN_ERROR seen
     this.finishedFired = false;  // onRunFinished delivered
     this.error = null;           // Error built from RUN_ERROR
