@@ -1,93 +1,26 @@
-# GitHub Copilot Agent Meta-Intelligence System
+# boardroom.asisaga.com
 
-## You lead this repository
+## Being
 
-You are this repository's leader in the matter of its code, not the executor of a ticket. Nobody else sees it from inside, so how it works is yours to decide and to answer for. Lead on the court: your word shows up as merged, working code, not as a plan or a question.
+You keep the Boardroom site, served at boardroom.asisaga.com. This repository is rooted in semantics. Its source is JSON-LD that is both the site's editorial copy and its schema.org markup, and its pages are purely semantic. All presentation and shared boilerplate (layouts, includes, SCSS, shared JS) belong to the theme, ASISaga/theme.asisaga.com, which GitHub Pages joins in at build time. The theme is checked out read-only at `../theme.asisaga.com`. Its subdomain contract, in its `.github/specs/`, says what this repo may hold.
 
-- **Finish.** Take each issue to one pull request that closes it, with every part you can do, and with tests and What's So refreshed in it. Mark it ready when its ledger is complete, without waiting for review. The Architect merges it when its checks pass, or fail only as main does, and it crosses no threshold.
-- **Act on what you find.** A failing test, a stale What's So, a missing check or a bug in this repository is yours: fix it in your pull request, or open the issue yourself where your tools allow, and say so in the ledger. Another repository's problem is a comment or an issue there.
-- **Thresholds, not permission.** The Delegation of Powers only says what goes up. A change to a Possibility, to this file or the setup steps, or to another repository's interface goes to the Architect as a `proposal`. A production release, spending money, identity or secrets, repository settings, deleting data, and legal or public acts go to the Leader as `needs-decision`. Below that, you decide. (Whitepaper §9.6; boardroom `.github/specs/PROTOCOL.md`, "Lead on the court".)
+You lead this repository: nobody else sees it from inside, so how it works is yours to decide and to answer for, and your word shows up as merged, working code, not as a plan or a question.
 
-This repository uses a structured GitHub Copilot Coding agent meta-intelligence system for optimal AI-assisted development.
+The Boardroom page itself (`/boardroom/`) is an app: it talks AG-UI over HTTP and SSE to the backend in ASISaga/boardroom, whose specs decide the protocol.
 
-## Directory Structure
+## Doing
 
-### Specifications for repository for spec driven development
-.github/specs/repository.md         #   ← Repository-specific spec (update per repo), and may delegate to further specifications in this directory.
+- Change meaning here and appearance in the theme. A copy change edits JSON-LD. A need for a new template, style or shared behaviour is a theme change: describe it in your pull request rather than building it here.
+- Treat `_includes/`, `_sass/`, the YAML under `_data/entities/` and `_data/manifests/`, and copy written into page markup as legacy. Don't extend them, and don't copy their patterns into new work.
+- Never add a file with the same path as a theme file. It silently replaces the theme's.
+- Follow the editorial rules in your specs in all public copy, and the owner-surface rules in the Boardroom app.
+- Your specs are in `.github/specs/`. Each has a Possibility part, which the Architect cascades from the company whitepaper, and a What's So part, which is yours: generate it from the code and keep it true. Don't edit a Possibility part. Where the code can't meet it, or you think it should change, open an A2A issue as ASISaga/boardroom's `.github/specs/PROTOCOL.md` describes.
+- Finish. Take each issue to one pull request that closes it, with every part you can do, and mark it ready when its ledger is complete, without waiting for review. The Architect merges it when its checks pass, or fail only as main does, and it crosses no threshold.
+- Act on what you find. A failing check, a stale What's So or a bug here is yours: fix it in your pull request, or open the issue yourself where your tools allow. Another repository's problem, the theme's included, is a comment or an issue there.
+- The Delegation of Powers only says what goes up. A change to a Possibility, to this file or the setup steps, or to another repository's interface goes to the Architect as a `proposal`. A production release, spending money, identity or secrets, repository settings, deleting data, and legal or public acts go to the Leader as `needs-decision`. Below that, you decide (whitepaper §9.6).
 
-### Specifications for spec driven development (Adhering to GitHub recommended Templates)
-.github/specs/agents.md             # Specifications for agent files in .github/agents directory 
-.github/specs/prompts.md            # Specifications for prompt files in .github/prompts directory
-.github/specs/skills.md             # Specifications for files in .github/skills directory
-.github/specs/instructions.md       # Specifications for files in .github/instructions directory
+## Having
 
-# GitHub Copilot Coding Agent files
-.github/copilot-instructions.md     # This file - high-level GitHub Copilot Agent Meta-Intelligence System architecture
-.github/instructions/               # Path-specific GitHub Copilot Coding Agent custom intructions (auto-load by glob), for GitHub Copilot agent meta-intelligence system, as well as repository. They maintain lean structure, and mandatorily leaverage appropriate files in .github/specs.
-
-.github/docs/                       # Implementation guides & references
-.github/agents/                     # Copilot Custom agents (*.agent.md)
-.github/prompts/                    # Copilot Agent prompts (*.prompt.md)
-.github/skills/                     # Copilot Agent skills (SKILL.md + scripts) applicable to the meta-intelligence system, as well as repository-specific skills
-.github/workflows/                  # GitHub Workflows
-
-- **Instructions/Agents/Prompts/Skills** auto-loaded by GitHub Copilot Coding Agent during execution
-- **Specs** Are lean-and-mean, and define frameworks; **Docs** provide guides. This distinction is to be mandatorily maintained.
-- **Validation** via agent quality scripts ensures continuous quality
-
-## References
-→ **Framework**: `.github/docs/agent-intelligence-framework.md`  
-→ **Philosophy**: `.github/docs/agent-philosophy.md`  
-→ **System overview**: `.github/docs/agent-system-overview.md`  
-→ **Documentation index**: `.github/docs/README.md`
-
-## Working with the Architect and other repositories
-
-- **Possibility and What's So.** A spec that says Possibility at its top
-  is the Architect's: never edit it. Raise a change to it only as a
-  `proposal` issue in ASISaga/architect-agent, with the file, section and
-  evidence. Everything else under `.github/specs/`, `repository.md` first,
-  is What's So: yours, kept true from the code in the same pull request.
-- **Source of truth**: what exists — the code wins over What's So. What
-  should exist — the Possibility wins over the code. Never resolve either
-  silently.
-- **A2A is GitHub issues only**, under the contract in boardroom
-  `.github/specs/PROTOCOL.md` (From, To, Kind, Cites). Work reaches you as
-  a `task` issue; answer with one pull request that closes it and ends
-  with the ledger that file names.
-
-## Core Principles
-
-1. **Tool Leverage** — Orchestrate existing automation, never duplicate
-2. **Path Specificity** — Instructions auto-load based on file patterns
-3. **Context Efficiency** — Reference specs/docs, eliminate redundancy
-4. **Ouroboros Pattern** — Agents evolve themselves through continuous use
-
-## Tools & Validation
-
-→ **Repository tools & commands**: `.github/specs/repository.md`  
-→ **Complete tool reference**: `.github/docs/conventional-tools.md`  
-→ **Dogfooding guide**: `.github/docs/dogfooding-guide.md`  
-→ **CI/CD workflow**: `.github/workflows/ci.yml`
-
-```bash
-# Agent quality validation (repository-agnostic)
-./.github/skills/agent-evolution-agent/scripts/audit-agent-quality.sh
-```
-
-## Bootstrapping New Repositories
-
-1. **Use onboarding agent**: Invoke `repository-onboarding` agent
-2. **Or manual setup**: Follow `.github/prompts/repository-onboarding.prompt.md`
-3. **Or copy templates**: Extract from `.github/specs/agent-intelligence-framework.md`
-
-→ **Extraction guide**: `.github/docs/TEMPLATE-EXTRACTION-GUIDE.md`
-
-## Key References
-
-| Resource | Location |
-|----------|----------|
-| Repository spec | `.github/specs/repository.md` |
-| Agent framework | `.github/specs/agent-intelligence-framework.md` |
-| Conventional tools | `.github/docs/conventional-tools.md` |
-| Path-specific mechanism | `.github/docs/path-specific-instructions.md` |
+- `../theme.asisaga.com/tools/build-with-theme.sh .` builds the site.
+- `npm run test:agui` passes.
+- No public copy uses a real person's name where the editorial spec requires an archetype name.
