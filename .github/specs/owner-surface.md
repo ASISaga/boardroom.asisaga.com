@@ -17,8 +17,8 @@ The `/boardroom/` page uses the shared chatroom layout and loads
 | Sign-in and readiness | Checks `/auth/status` before hydrating the conversation; when the backend reports not ready, the chat is replaced by an authentication checklist. |
 | Conversation | Shows streamed agent and owner messages, a member roster, and turn/run status. |
 | Turn trace | Shows validated turn-trace status, steps, and failures. Operator-only details are gated separately from the owner view. |
-| Speaker relay | For authorized administrators, shows sanitized model-call metadata beneath the speaker's message; prompt text and Mind context are not rendered. |
-| Agenda | Administrators can open an agenda panel with decision and consent-digest data. The panel includes the current agenda veto interaction. |
+| Speaker relay | The Function App contract no longer emits the prompt/Mind-context/inference relay (boardroom#97, FNA-4). The frontend retains a legacy handler for relay metadata, but the page does not rely on that event. |
+| Agenda | Administrators can open an agenda panel with decision and consent-digest data. The frontend still renders a legacy veto control, but the Function App contract has no veto route, so the control is a code gap rather than an available owner action. |
 | Backend availability | A live-only notice is shown when the hydrated state reports that the Mind is unavailable. An incomplete AG-UI stream is treated as an error. |
 
 The agenda and stream contracts are covered by the existing tests under
