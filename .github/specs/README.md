@@ -50,8 +50,8 @@ This directory contains specifications and frameworks for the agent intelligence
 - **`owner-surface.md`** - Current Boardroom owner-facing frontend behavior;
   audit report: `docs/archive/audits/boardroom-5.0-audit-report.md`
 
-- **`PROTOCOL.md`** - GitHub issue protocol for agent-to-agent work, cascaded
-  from Boardroom whitepaper §9.5
+- **A2A issue protocol** - maintained in
+  [ASISaga/boardroom `.github/specs/PROTOCOL.md`](https://github.com/ASISaga/boardroom/blob/main/.github/specs/PROTOCOL.md)
 
 - **`data.md`** - `_data/` directory specification (copy/markup separation pattern)
   - Directory structure mirroring the page hierarchy

@@ -43,7 +43,9 @@ local `pytest tests/test_workflows.py` or `pylint src/...` targets.
 - `owner-surface.md` — current Boardroom frontend behavior and known scope
 - `data.md` — current `_data/` structures
 - `website.md` — website editorial standards
-- `PROTOCOL.md` — GitHub issue protocol for agent-to-agent work
 
 Backend workflow behavior is not specified as local implementation here; see
 the owning backend repository for its code and tests.
+
+The GitHub issue contract for agent-to-agent work is maintained in
+[ASISaga/boardroom `.github/specs/PROTOCOL.md`](https://github.com/ASISaga/boardroom/blob/main/.github/specs/PROTOCOL.md).
