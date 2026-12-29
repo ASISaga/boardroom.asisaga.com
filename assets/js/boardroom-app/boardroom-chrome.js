@@ -51,7 +51,7 @@ export class BoardroomChrome {
             actionsEl.insertBefore(btn, actionsEl.firstChild);
         }
 
-        // Owner's agenda (decisions, consent digest, veto): administrators
+        // Owner's agenda (decisions, consent digest): administrators
         // only, shown by AuthGate.applyCapabilities().
         const agendaBtn = document.createElement('button');
         agendaBtn.type = 'button';

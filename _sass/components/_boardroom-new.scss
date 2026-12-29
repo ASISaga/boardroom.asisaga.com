@@ -348,28 +348,7 @@
   }
 }
 
-// Speaker relay: collapsible Mind context / prompt / inference under a speaker's message
-.boardroom-relay {
-  @include genesis-entity('secondary');
-
-  .boardroom-relay__summary {
-    @include genesis-synapse('toggle');
-  }
-
-  .boardroom-relay__section {
-    @include genesis-environment('chronological');
-  }
-
-  .boardroom-relay__label {
-    @include genesis-cognition('gloss');
-  }
-
-  .boardroom-relay__text {
-    @include genesis-cognition('protocol');
-  }
-}
-
-// Owner's agenda: pending/recent decisions, consent digest, veto with a reason
+// Owner's agenda: pending/recent decisions and consent digest
 .boardroom-agenda {
   @include genesis-entity('primary');
   @include genesis-environment('chronological');
@@ -428,19 +407,4 @@
     @include genesis-entity('imperative');
   }
 
-  .boardroom-agenda__veto {
-    @include genesis-environment('interaction-form');
-  }
-
-  .boardroom-agenda__veto-label {
-    @include genesis-cognition('gloss');
-  }
-
-  .boardroom-agenda__veto-reason {
-    @include genesis-synapse('input-primary');
-  }
-
-  .boardroom-agenda__veto-submit {
-    @include genesis-synapse('execute');
-  }
 }

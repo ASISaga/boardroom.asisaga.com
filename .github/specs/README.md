@@ -40,14 +40,18 @@ This directory contains specifications and frameworks for the agent intelligence
 
 ### Repository-Specific Specifications
 
-- **`website.md`** - Website content and editorial specification
-
-- **`owner-surface.md`** - What the owner sees and does on the Boardroom page
+- **`website.md`** - Website content and editorial standards
   - Editorial framework: copy, markup, and informational architecture
   - Archetype naming conventions and legal compliance
   - Copyright requirements and disclaimer placement
   - Voice, tone, and writing standards
   - SEO, accessibility, and metadata requirements
+
+- **`owner-surface.md`** - Current Boardroom owner-facing frontend behavior;
+  audit report: `docs/archive/audits/boardroom-5.0-audit-report.md`
+
+- **A2A issue protocol** - maintained in
+  [ASISaga/boardroom `.github/specs/PROTOCOL.md`](https://github.com/ASISaga/boardroom/blob/main/.github/specs/PROTOCOL.md)
 
 - **`data.md`** - `_data/` directory specification (copy/markup separation pattern)
   - Directory structure mirroring the page hierarchy
@@ -62,19 +66,9 @@ This directory contains specifications and frameworks for the agent intelligence
   - Testing and validation workflows
   - Key design principles for agents and contributors
 
-- **`workflows.md`** - Business orchestration workflow specifications
-  - Core workflows: `strategic-review`, `market-analysis`, `budget-approval`
-  - C-suite agent selection pattern and fallback strategy
-  - Reusable `c_suite_orchestration` workflow template
-  - Orchestration update handler pattern and workflow variants
+- **`workflows.md`** - Workflow-related frontend code and external backend boundary
 
-- **`enterprise-capabilities.md`** - Enterprise capability workflow specifications
-  - Knowledge management (`knowledge-search`)
-  - Risk governance (`risk-register`, `risk-assess`)
-  - Decision audit trail (`log-decision`)
-  - Business covenants (`covenant-create`)
-  - Agent interaction (`ask-agent`)
-  - MCP server integration (`mcp-orchestration`, `erp-search`)
+- **`enterprise-capabilities.md`** - Local API-schema loading and external backend boundary
 
 ## Purpose
 

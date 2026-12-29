@@ -399,51 +399,27 @@ After MSAL sign-in, and before the hydrate, `boardroom-app-new.js` calls
 - `tenant_id` and `company_id` are only displayed. The page never sends them to
   the backend (INV-5).
 
-### Speaker relay (model-call identifiers, inference)
-
-For `company-admin` viewers the backend sends a `CUSTOM` event named
-`speaker_relay` with `{actor, turn_id, attempt, prompt_ref: {chars, sha256}, otel_trace_id, inference}`
-([ASISaga/boardroom#78](https://github.com/ASISaga/boardroom/issues/78)).
-It arrives before the speaker's text events, or later on its own.
-
-- `CopilotKitClient` matches the relay to the speaker's message in the run
-  and reports it through `onSpeakerRelay(relay, messageId, runId)`, never
-  `onCustomEvent`.
-- `MessageView` (`assets/js/boardroom-app/message-view.js`) adds a collapsed
-  "Model call / Inference" panel (`.boardroom-relay`) under that speaker's
-  message: turn id, speaker, attempt, prompt length, the first 12 characters
-  of `prompt_ref.sha256`, the trace id, and an "Open in Foundry Traces" link
-  built from `otel_trace_id`.
-- The page never shows prompt text or Mind context; any such keys are dropped.
-  Values are set as text only, never HTML.
-- A missing, empty or unrecognised relay shows nothing and is not an error.
-
-### Owner's agenda: decisions, consent digest, veto
+### Owner's agenda: read-only decisions and consent digest
 
 O (boardroom-orchestration) keeps a per-company agenda in the Mind, behind
 `BOARDROOM_AGENDA`, which is off by default
 ([spec 21](https://github.com/ASISaga/boardroom-orchestration/blob/main/.github/specs/21-agenda.md),
 task `a2a/tasks/0038-agenda.md`, issue
 [#73](https://github.com/ASISaga/boardroom.asisaga.com/issues/73)). The
-human owner reserves nothing. The owner's only power is a veto. The screen
-design will come from the founder later. What exists now:
+human owner reserves nothing; owner veto is not part of the current contract.
+What exists now:
 
 - An **Agenda** header button (`[data-boardroom-admin]`), shown only when
   `capabilities.administer` is `true`.
 - It opens `AgendaPanel` (`assets/js/boardroom-app/agenda-panel.js`). The
   panel's data logic is in `agenda-model.js`.
 
-**Proposed path: F endpoints next to `/ag-ui`.** O adds an entry point that F
-calls. F derives the company from the token (INV-5). F enforces the admin
-role itself and must not rely on the hidden button. Company data goes to
-operators and the company's owner only.
+**Read-only path: F endpoint next to `/ag-ui`.** F derives the company from
+the token (INV-5), enforces the admin role itself, and does not rely on the
+hidden button. Company data goes to operators and the company's owner only.
 
 ```
 GET  {api}/agenda          → the owner view (below); Cache-Control: no-store
-POST {api}/agenda/veto     {"item": "item.7", "reason": "…", "decided_at": "…"}
-     → 200 the updated decision; F calls
-       Agenda.veto(handle=item, by="owner", reason, now, settings)
-       over AgendaStore.update
 ```
 
 Owner view (`boardroom.agenda.owner_view.v1`). It reads the `agenda`,
@@ -454,11 +430,10 @@ Owner view (`boardroom.agenda.owner_view.v1`). It reads the `agenda`,
   "schema": "boardroom.agenda.owner_view.v1",
   "enabled": true,
   "now": "2026-10-24T12:00:00Z",
-  "veto_window_hours": 24,
   "decisions": [{
     "item": "item.7", "title": "…", "text": "…", "reason": "…", "forecast": "…",
     "level": "one|pair|board", "deciders": ["CTO", "CFO"],
-    "decided_at": "…", "effective_at": "…", "veto_window_ends_at": "…",
+    "decided_at": "…", "effective_at": "…",
     "status": "pending|effective|vetoed|called_in",
     "vetoed": {"by": "owner", "at": "…", "reason": "…"}, "called_in": null
   }],
@@ -472,19 +447,11 @@ Owner view (`boardroom.agenda.owner_view.v1`). It reads the `agenda`,
   - the level and deciders;
   - `decided_at` and `effective_at`;
   - the status;
-  - the veto window left.
-- The window ends at `veto_window_ends_at`. When that is missing, it ends at
-  `decided_at` + `veto_window_hours` (placeholder: 24 h). The countdown uses
-  the server's `now`, so the browser clock does not matter.
 - The consent digest lines read
   `[item.N] <title>: <decision> (<DECIDERS>, one CXO|pair)`, followed by
   `… and K more not shown.`
-- The veto form appears only while the decision is `pending` or `effective`
-  and inside its window. A reason is required, up to 8000 characters.
-  `decided_at` is sent so that a decision recorded after the view was loaded
-  is not vetoed by mistake. F may refuse a mismatch with 409.
-- Outside the window, O refuses the veto. F answers 409 with
-  `code: "veto_window_closed"`, and the panel reloads.
+- Historical `vetoed` and `called_in` records may be displayed as status;
+  the owner surface has no control to create either transition.
 - Agenda off: F answers `enabled: false`, or an error with
   `code: "agenda_disabled"`. A 404 with no code means the backend has no
   agenda endpoint yet. A 401 or 403 goes through the `/auth/status` re-check.
@@ -599,9 +566,9 @@ The two entry points keep their paths and public APIs; their logic lives in
 small classes beside them.
 
 - `assets/js/copilotkit-client.js` — `CopilotKitClient` (runs, callbacks,
-  event dispatch, `fetchAuthStatus`, `fetchAgenda`, `vetoDecision`). Helpers in `assets/js/copilotkit/`: `AgUiHttp` (headers,
-  HTTP errors), `SseReader`, `JsonPatch`, `SpeakerRelay` /
-  `SpeakerRelayTracker`, `AgUiRun` (per-run state).
+  event dispatch, `fetchAuthStatus`, `fetchAgenda`). Helpers in
+  `assets/js/copilotkit/`: `AgUiHttp` (headers, HTTP errors), `SseReader`,
+  `JsonPatch`, `AgUiRun` (per-run state).
 - `assets/js/boardroom-app-new.js` — `<boardroom-app>` (`BoardroomApp`,
   lifecycle and public API). Collaborators in `assets/js/boardroom-app/`,
   each constructed with the app element: `MsalAuth`, `AuthChecklist`,

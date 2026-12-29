@@ -99,7 +99,7 @@ function recordingClient() {
   const calls = {
     runStarted: [], runFinished: [], runResult: [], turnComplete: [], error: [],
     stepStarted: [], stepFinished: [], messageStart: [], messageEnd: [], custom: [],
-    snapshot: [], state: [], relay: [],
+    snapshot: [], state: [], protocol: [],
   };
   client.onRunStarted = (runId, threadId, source) => calls.runStarted.push({ runId, threadId, source });
   client.onRunFinished = (content, runId) => calls.runFinished.push({ content, runId });
@@ -111,9 +111,9 @@ function recordingClient() {
   client.onMessageStart = (messageId, speaker, runId) => calls.messageStart.push({ messageId, speaker, runId });
   client.onMessageEnd = (messageId, content, runId) => calls.messageEnd.push({ messageId, content, runId });
   client.onCustomEvent = (name, value) => calls.custom.push({ name, value });
+  client.onProtocolEvent = (event) => calls.protocol.push(event);
   client.onMessagesSnapshot = (messages) => calls.snapshot.push(messages);
   client.onStateChange = (state) => calls.state.push(state);
-  client.onSpeakerRelay = (relay, messageId, runId) => calls.relay.push({ relay, messageId, runId });
   return { client, calls };
 }
 
@@ -201,60 +201,25 @@ describe('CopilotKitClient against the Boardroom /ag-ui contract', () => {
     ]);
   });
 
-  describe('speaker relay (model-call identifiers, never prompt text)', () => {
-    test('each relay is matched to its speaker\'s message, whether it comes before or after it', async () => {
-      http = installFetch(() => ({ events: STREAMS.turn_complete_with_relay }));
+  describe('legacy speaker relay events', () => {
+    test('drops relays before generic protocol or custom event callbacks', async () => {
+      const events = [
+        ...STREAMS.turn_complete_two_speakers.slice(0, 2),
+        { type: 'CUSTOM', name: 'speaker_relay', value: { prompt: 'private prompt', mind_context: 'private context' } },
+        ...STREAMS.turn_complete_two_speakers.slice(2),
+      ];
+      http = installFetch(() => ({ events }));
       const { client, calls } = recordingClient();
       const out = await client.sendMessage('runway?');
-      const { runId } = http.requests[0].body;
-      const cfo = {
-        actor: 'cfo',
-        turn_id: 't5',
-        attempt: 1,
-        prompt_chars: 18000,
-        prompt_sha: '0123456789ab',
-        otel_trace_id: '4bf92f3577b34da6a3ce929d0e0e4736',
-        inference: 'Runway is four months.',
-      };
-      const founder = {
-        actor: 'founder', turn_id: 't5', attempt: 2, prompt_chars: 900, prompt_sha: 'fedcba987654',
-        otel_trace_id: null, inference: null,
-      };
-      assert.deepEqual(calls.relay, [
-        { relay: cfo, messageId: 't5:cfo', runId },
-        { relay: founder, messageId: 't5:founder', runId },
-      ]);
       assert.deepEqual(out.messages, [
-        { id: 't5:cfo', name: 'cfo', content: 'Runway is four months.', relay: cfo },
-        { id: 't5:founder', name: 'founder', content: 'Hold the price.', relay: founder },
+        { id: 't2:founder', name: 'founder', content: 'CFO, the runway?' },
+        { id: 't2:cfo', name: 'cfo', content: 'Four months.' },
       ]);
-      // The relay never reaches the generic CUSTOM handler, nor the message history.
+      assert.ok(calls.protocol.every((event) => event.name !== 'speaker_relay'));
       assert.deepEqual(calls.custom.map((c) => c.name), ['resolution']);
-      assert.ok(client.getMessages().every((m) => !('relay' in m)));
+      assert.ok(!JSON.stringify(client.getMessages()).includes('private'));
       assert.equal(calls.error.length, 0);
       assert.equal(calls.turnComplete.length, 1);
-    });
-
-    test('a missing or unknown relay is nothing to show, not an error', () => {
-      for (const value of [undefined, null, 'text', 42, [], {}, { actor: 'cfo' },
-        { actor: 'cfo', prompt: 'text', mind_context: 'ctx', inference: undefined }]) {
-        assert.equal(CopilotKitClient.speakerRelay(value), null, JSON.stringify(value));
-      }
-      const relay = CopilotKitClient.speakerRelay({
-        actor: 'cfo', attempt: 1, prompt: 'secret prompt', mind_context: 'secret', prompt_ref: { chars: 5, sha256: 'abc' },
-      });
-      assert.deepEqual(relay, {
-        actor: 'cfo', turn_id: null, attempt: 1, prompt_chars: 5, prompt_sha: 'abc', otel_trace_id: null, inference: null,
-      });
-      assert.ok(!JSON.stringify(relay).includes('secret'));
-    });
-
-    test('streams without a relay report none', async () => {
-      http = installFetch(() => ({ events: STREAMS.turn_complete }));
-      const { client, calls } = recordingClient();
-      const out = await client.sendMessage('hello');
-      assert.deepEqual(calls.relay, []);
-      assert.ok(out.messages.every((m) => !('relay' in m)));
     });
   });
 

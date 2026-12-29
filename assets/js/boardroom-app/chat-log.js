@@ -219,7 +219,7 @@ export class ChatLog {
             const name = String(event.name || '');
             if (/(error|fail)/i.test(name)) c = { level: 'error', text: `${name}: ${typeof event.value === 'string' ? event.value : JSON.stringify(event.value ?? '')}` };
             else if (/(warn|conflict)/i.test(name)) c = { level: 'warning', text: `${name}: ${typeof event.value === 'string' ? event.value : JSON.stringify(event.value ?? '')}` };
-            else if (!['position_stated', 'resolution', CopilotKitClient.SPEAKER_RELAY_EVENT].includes(name)) c = { level: 'info', text: `Event: ${name}` };
+            else if (!['position_stated', 'resolution'].includes(name)) c = { level: 'info', text: `Event: ${name}` };
         }
         if (!runId) {
             if (c) this.writeLine(c, runId);

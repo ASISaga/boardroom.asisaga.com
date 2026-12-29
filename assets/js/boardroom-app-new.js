@@ -56,12 +56,12 @@
  * - RunStatus (run-status.js): busy, deliberating, interjection, memory banner
  * - TraceView (trace-view.js): the board's work (status strip, per-turn
  *   timelines, failure cards, operator detail) from the turn trace
- * - MessageView (message-view.js): streamed bubbles, speaker relay panel
+ * - MessageView (message-view.js): streamed speaker bubbles
  * - MembersPanel (members-panel.js): roster, selection, speaking member
  * - ChatLog (chat-log.js): system notes, log level, the board's event log
  *   by turn, and the separate browser-library (MSAL) log
  * - BoardroomChrome (boardroom-chrome.js): header/toolbar buttons, files
- * - AgendaPanel (agenda-panel.js): owner's agenda view, consent digest, veto
+ * - AgendaPanel (agenda-panel.js): owner's read-only agenda view, consent digest
  */
 
 import ChatroomApp from '/assets/js/chatroom-app.js';
