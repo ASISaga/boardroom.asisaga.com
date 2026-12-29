@@ -1,6 +1,6 @@
 # boardroom.asisaga.com · Owner surface (`boardroom/0.4`)
 
-Repository: **boardroom.asisaga.com**. Read the whitepaper (ASISaga/architect-agent `whitepaper/boardroom-whitepaper.md`, §4 and §10), boardroom `.github/specs/00-DECISIONS-AND-MAP.md` and boardroom `relay-and-endpoints.md` first. **[P]** marks a provisional default; its open point is in the whitepaper's §1.6.
+Repository: **boardroom.asisaga.com**. Possibility, cascaded from the whitepaper (§4, §10); only the Architect changes it, by a `proposal` issue in ASISaga/architect-agent. Read the whitepaper (ASISaga/architect-agent `whitepaper/boardroom-whitepaper.md`, §4 and §10), boardroom `.github/specs/00-DECISIONS-AND-MAP.md` and boardroom `relay-and-endpoints.md` first. **[P]** marks a provisional default; its open point is in the whitepaper's §1.6.
 
 This file defines what the owner sees and does on the Boardroom page: each escalation and its resolution, each CXO's desk and word, what is waiting, questions to answer, messages to send, whether the board is off, on or paused, the company's purpose and path, and the editor for the company's delegation of power. Operators also get a prompt view that owners never see.
 
