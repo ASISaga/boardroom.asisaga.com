@@ -246,11 +246,18 @@ export class AguiSession {
             const who = value?.actor || 'Board member';
             text = `${who} — ${value?.position ?? 'position'}${value?.summary ? `: ${value.summary}` : ''}`;
         } else if (name === 'resolution') {
-            text = resolutionText(value);
-            if (!text) {
+            const eventId = value?.id ?? value?.event_id;
+            if (eventId !== undefined && eventId !== null) {
+                this.app.boardView?.receive({ ...value, id: eventId, type: name });
+            } else {
+                text = resolutionText(value);
+            }
+            if (!text && (eventId === undefined || eventId === null)) {
                 const body = typeof value === 'string' ? value : (value?.text || value?.summary || value?.decision || JSON.stringify(value));
                 text = `Resolution: ${body}`;
             }
+        } else if (name === 'escalation') {
+            this.app.boardView?.receive({ ...value, type: name });
         } else if (name === 'state_conflict') {
             text = 'The boardroom state changed while deliberating; the latest decision may differ.';
             this.app.showToast('Boardroom state conflict detected', 'info');

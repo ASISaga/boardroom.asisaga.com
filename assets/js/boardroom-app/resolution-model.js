@@ -5,7 +5,12 @@ function display(value) {
 }
 
 export function resolutionText(value) {
-    if (!value || typeof value !== 'object' || !Array.isArray(value.proposals)) return null;
+    const lines = resolutionLines(value);
+    return lines.length ? lines.join(' · ') : null;
+}
+
+export function resolutionLines(value) {
+    if (!value || typeof value !== 'object' || !Array.isArray(value.proposals)) return [];
 
     const lines = [`Resolution${value.matter ? ` — ${value.matter}` : ''}`];
     value.proposals.forEach((proposal, index) => {
@@ -23,12 +28,16 @@ export function resolutionText(value) {
     });
     if (value.decision) lines.push(`Resolved proposal: ${display(value.decision)}`);
     if (value.tie_broken_by_chair === true && value.decision) {
-        lines.push(`Chair's tie-break pick: ${display(value.decision)}`);
+        const pick = value.chair_pick;
+        const chairPick = pick && typeof pick === 'object'
+            ? [display(pick.proposal), pick.words].filter(Boolean).join(' — ')
+            : display(pick) || display(value.decision);
+        lines.push(`Chair's tie-break pick: ${chairPick}`);
     }
     for (const item of Array.isArray(value.set_aside) ? value.set_aside : []) {
         if (Number.isInteger(item?.proposal) && item.proposal >= 0 && item.proposal < value.proposals.length) {
             lines.push(`Set aside proposal ${item.proposal + 1}${item.why ? `: ${item.why}` : ''}`);
         }
     }
-    return lines.join(' · ');
+    return lines;
 }

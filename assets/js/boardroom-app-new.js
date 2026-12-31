@@ -76,6 +76,7 @@ import { BoardroomChrome } from './boardroom-app/boardroom-chrome.js';
 import { AguiSession } from './boardroom-app/agui-session.js';
 import { AgendaPanel } from './boardroom-app/agenda-panel.js';
 import { TraceView } from './boardroom-app/trace-view.js';
+import { BoardView } from './boardroom-app/board-view.js';
 
 class BoardroomApp extends ChatroomApp {
     constructor() {
@@ -119,6 +120,7 @@ class BoardroomApp extends ChatroomApp {
         this.authGate = new AuthGate(this);
         this.runStatus = new RunStatus(this);
         this.traceView = new TraceView(this);
+        this.boardView = new BoardView(this);
         this.messageView = new MessageView(this);
         this.membersPanel = new MembersPanel(this);
         this.boardroomChrome = new BoardroomChrome(this);
@@ -161,6 +163,7 @@ class BoardroomApp extends ChatroomApp {
         await super.connectedCallback();
         this.chatLog.buildControl();
         this.traceView.buildStrip();
+        this.boardView.build();
 
         // Hide the initial loading overlay now that hydration has run —
         // it's no longer tied to a live connection at this stage. Without this,
