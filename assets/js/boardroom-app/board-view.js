@@ -15,6 +15,14 @@ function el(tag, className, value) {
     return node;
 }
 
+function addList(article, label, entries, format) {
+    if (!Array.isArray(entries) || entries.length === 0) return;
+    article.appendChild(el('h4', 'boardroom-board__section-heading', label));
+    const list = el('ul', `boardroom-board__${label.toLowerCase().replace(/\s+/g, '-')}`);
+    entries.forEach((entry) => list.appendChild(el('li', 'boardroom-board__field', format(entry))));
+    article.appendChild(list);
+}
+
 export class BoardView {
     constructor(app) {
         this.app = app;
@@ -66,6 +74,11 @@ export class BoardView {
             event.type === 'escalation' ? 'Escalation' : 'Resolution'));
         article.appendChild(el('p', 'boardroom-board__event-id', `Event ${event.id}`));
 
+        addList(article, 'Presentations', event.presentations, (presentation) => {
+            if (!presentation || typeof presentation !== 'object') return text(presentation);
+            return `${text(presentation.seat) || 'Board member'}: ${text(presentation.text)}`;
+        });
+
         if (event.type === 'escalation') {
             const fields = [
                 ['Proposal id', event.proposal_id],
@@ -94,6 +107,12 @@ export class BoardView {
                 lines.forEach((line) => details.appendChild(el('li', 'boardroom-board__resolution-line', line)));
                 article.appendChild(details);
             }
+            addList(article, 'Mandate', evidence.mandate, (mandate) => {
+                if (!mandate || typeof mandate !== 'object') return text(mandate);
+                const actions = Array.isArray(mandate.actions) ? mandate.actions.map(text).join('; ') : text(mandate.actions);
+                return `${text(mandate.seat) || 'Board member'}: ${actions}`;
+            });
+            addList(article, 'Addressed seats', evidence.addressed, text);
         }
         return article;
     }

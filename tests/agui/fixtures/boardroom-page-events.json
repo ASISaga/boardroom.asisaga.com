@@ -7,7 +7,11 @@
     "why": "shared",
     "question": "How should we price the launch?",
     "proposal_id": "P-1",
-    "proposal": "Hold the current price."
+    "proposal": "Hold the current price.",
+    "presentations": [
+      { "seat": "cfo", "text": "Margins cannot support a discount." },
+      { "seat": "cmo", "text": "A launch price could increase adoption." }
+    ]
   },
   {
     "id": "evt-resolution-1",
@@ -31,6 +35,11 @@
     ],
     "decision": "Hold the current price.",
     "tie_broken_by_chair": false,
-    "set_aside": [{ "proposal": 1, "why": "Lower weighted score" }]
+    "set_aside": [{ "proposal": 1, "why": "Lower weighted score" }],
+    "mandate": [
+      { "seat": "cfo", "actions": ["Keep current margin targets."] },
+      { "seat": "cmo", "actions": ["Communicate the launch value."] }
+    ],
+    "addressed": ["cfo", "cmo"]
   }
 ]

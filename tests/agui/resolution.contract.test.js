@@ -124,14 +124,24 @@ describe('WEB5-1 Board view Function App contract', () => {
       assert.deepEqual([...board.events.keys()], ['evt-escalation-1', 'evt-resolution-1']);
       assert.equal(rendered.find((node) => node.dataset.eventId === 'evt-escalation-1').tag, 'li');
       assert.equal(rendered.find((node) => node.dataset.eventId === 'evt-resolution-1').tag, 'li');
+      const byClass = (name) => rendered.find((node) => node.className === `boardroom-board__${name}`);
       const text = rendered.map((node) => node.textContent).filter(Boolean).join(' ');
       for (const part of [
         'Event evt-escalation-1', 'Proposal id: P-1', 'Seat: cfo', 'Matter: pricing',
         'Why escalated: shared', 'Question: How should we price the launch?',
+        'Presentations', 'cfo: Margins cannot support a discount.',
+        'cmo: A launch price could increase adoption.',
         'Proposal: Hold the current price.', 'Event evt-resolution-1',
         'Weighted score: 0.767', 'Resolved proposal: Hold the current price.',
-        'Set aside proposal 2: Lower weighted score',
+        'Set aside proposal 2: Lower weighted score', 'Mandate',
+        'cfo: Keep current margin targets.', 'cmo: Communicate the launch value.',
+        'Addressed seats',
       ]) assert.ok(text.includes(part), part);
+      assert.deepEqual(byClass('mandate').children.map((node) => node.textContent), [
+        'cfo: Keep current margin targets.',
+        'cmo: Communicate the launch value.',
+      ]);
+      assert.deepEqual(byClass('addressed-seats').children.map((node) => node.textContent), ['cfo', 'cmo']);
       assert.equal(board.receive(functionAppEvents[0]), false, 'a repeated event id is ignored');
     } finally {
       globalThis.document = previous;

@@ -16,7 +16,7 @@ the corresponding 5.0 owner views or integrations exist.
 | WEB-1 | Partial: `agui-session.js`, `message-view.js` and `trace-view.js` show speech and turn information; the complete 5.0 owner event surface and prompt-exclusion guarantee are not established. |
 | WEB-2 | Partial: `board-status-model.js` and `agenda-panel.js` show some states in words; company time zone and currency formatting are not implemented across every view. |
 | WEB-3 | Partial: existing chat and panel controls have accessible labels; keyboard, contrast and narrow-screen coverage for every required view is absent. |
-| WEB5-1 | Implemented at the page-event boundary: `board-view.js` renders id-bearing escalation and resolution events, proposals, scores, weights, weighted scores, decision, tie-only chair pick and set-aside. `resolution.contract.test.js` mocks the Function App's FNA5-8 events and covers both event types and tie-break rendering. Live Function App/Mind integration is owned by the backend repository. |
+| WEB5-1 | Implemented at the page-event boundary: `board-view.js` renders id-bearing escalation and resolution events, each seat's presentation, proposals, scores, weights, weighted scores, decision, tie-only chair pick, set-aside, mandate and addressed seats. `resolution.contract.test.js` mocks the Function App's FNA5-8 events and covers both event types and tie-break rendering. Live Function App/Mind integration is owned by the backend repository. |
 | WEB5-3 | Partial: `board-status-model.js` and `trace-view.js` show legacy running and schedule information; the `off`/`on`/`paused` state and switch-on/resume controls are not implemented. |
 | WEB-4 | Missing: no delegation table editor. |
 | WEB-5 | Missing: no delegation preview. |
