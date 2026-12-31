@@ -1,0 +1,45 @@
+[
+  {
+    "id": "evt-escalation-1",
+    "type": "escalation",
+    "seat": "cfo",
+    "matter": "pricing",
+    "why": "shared",
+    "question": "How should we price the launch?",
+    "proposal_id": "P-1",
+    "proposal": "Hold the current price.",
+    "presentations": [
+      { "seat": "cfo", "text": "Margins cannot support a discount." },
+      { "seat": "cmo", "text": "A launch price could increase adoption." }
+    ]
+  },
+  {
+    "id": "evt-resolution-1",
+    "type": "resolution",
+    "item": "item-1",
+    "resolution_id": "resolution-1",
+    "matter": "pricing",
+    "proposals": [
+      { "seat": "cfo", "action": "Hold the current price." },
+      { "seat": "cmo", "action": "Lower the price." }
+    ],
+    "scores": [
+      { "seat": "cfo", "proposal": 0, "score": 0.9, "weight": 2, "reason": "Protect margin" },
+      { "seat": "cmo", "proposal": 0, "score": 0.5, "weight": 1, "reason": "Preserve positioning" },
+      { "seat": "cfo", "proposal": 1, "score": 0.4, "weight": 2, "reason": "Margin risk" },
+      { "seat": "cmo", "proposal": 1, "score": 0.8, "weight": 1, "reason": "Increase adoption" }
+    ],
+    "weighted": [
+      { "proposal": 0, "r": 0.767 },
+      { "proposal": 1, "r": 0.533 }
+    ],
+    "decision": "Hold the current price.",
+    "tie_broken_by_chair": false,
+    "set_aside": [{ "proposal": 1, "why": "Lower weighted score" }],
+    "mandate": [
+      { "seat": "cfo", "actions": ["Keep current margin targets."] },
+      { "seat": "cmo", "actions": ["Communicate the launch value."] }
+    ],
+    "addressed": ["cfo", "cmo"]
+  }
+]

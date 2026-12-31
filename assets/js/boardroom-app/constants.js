@@ -128,12 +128,11 @@ export const NOTE_SOURCES = {
 };
 
 /**
- * Owner's agenda view (boardroom-orchestration spec 21; issue #73). The
- * owner's only power is a veto, inside the veto window from `decided_at`.
+ * Owner's legacy agenda view (boardroom-orchestration spec 21; issue #73).
  * Titles, decisions and reasons are untrusted CXO text: textContent only.
  */
 export const AGENDA_BUTTON_LABEL = 'Agenda';
-export const AGENDA_HEADING = 'Agenda: decisions and veto';
+export const AGENDA_HEADING = 'Agenda: decisions';
 export const AGENDA_DECISIONS_HEADING = 'Pending and recent decisions';
 export const AGENDA_DIGEST_HEADING = 'Decided below the board since it last met (consent digest)';
 export const AGENDA_EMPTY_DECISIONS = 'No pending or recent decisions.';
@@ -149,7 +148,7 @@ export const AGENDA_VETO_FAILED = 'The veto could not be recorded.';
 // Placeholder default (spec 21 R7 `veto_window_hours`) when the view omits it.
 export const AGENDA_DEFAULT_VETO_WINDOW_HOURS = 24;
 export const AGENDA_STATUS_LABELS = {
-    pending: 'Pending (waiting out the veto window)',
+    pending: 'Pending',
     effective: 'Effective',
     vetoed: 'Vetoed',
     called_in: 'Called in to the board',
