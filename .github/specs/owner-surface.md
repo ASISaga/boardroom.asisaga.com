@@ -35,7 +35,7 @@ Binding decisions: D-13, D-17, D-18, D-20, D-21, D-25, D-26, D-33, D-34, D-38. I
 
 | Req | Requirement |
 |---|---|
-| WEB5-1 | The Board view shows each escalation and its resolution: each seat's proposal and score, the stake weights, each proposal's weighted score, the resolved proposal, the chair's pick when it broke a tie, and what was set aside (whitepaper §10, DEC-007). |
+| WEB5-1 | The Board view shows each escalation and its resolution: each seat's presentation (DEC-092), each seat's proposal and score, the stake weights, each proposal's weighted score, the resolved proposal, the chair's pick when it broke a tie, what was set aside, and the mandate with the seats it addresses (whitepaper §10, DEC-007). |
 | WEB5-3 | The Board view shows whether the company's board is `off`, `on` or `paused`, and lets the owner switch it on or resume it. |
 
 ---
