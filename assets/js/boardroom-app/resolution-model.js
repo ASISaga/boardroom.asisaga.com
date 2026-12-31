@@ -12,7 +12,9 @@ export function resolutionText(value) {
         lines.push(`Proposal ${index + 1} — ${proposal?.seat || 'Board member'}: ${display(proposal?.action)}`);
         for (const score of Array.isArray(value.scores) ? value.scores : []) {
             if (score?.proposal !== index) continue;
-            lines.push(`  ${score.seat}: score ${score.score}, weight ${score.weight}${score.reason ? ` — ${score.reason}` : ''}`);
+            const points = typeof score.score === 'number' && Number.isFinite(score.score) ? score.score : 'not reported';
+            const weight = typeof score.weight === 'number' && Number.isFinite(score.weight) ? score.weight : 'not reported';
+            lines.push(`  ${score.seat || 'Board member'}: score ${points}, weight ${weight}${score.reason ? ` — ${score.reason}` : ''}`);
         }
         const weighted = Array.isArray(value.weighted) ? value.weighted.find((entry) => entry?.proposal === index) : null;
         if (typeof weighted?.r === 'number' && Number.isFinite(weighted.r)) {
@@ -24,7 +26,7 @@ export function resolutionText(value) {
         lines.push(`Chair's tie-break pick: ${display(value.decision)}`);
     }
     for (const item of Array.isArray(value.set_aside) ? value.set_aside : []) {
-        if (Number.isInteger(item?.proposal) && item.proposal >= 0) {
+        if (Number.isInteger(item?.proposal) && item.proposal >= 0 && item.proposal < value.proposals.length) {
             lines.push(`Set aside proposal ${item.proposal + 1}${item.why ? `: ${item.why}` : ''}`);
         }
     }

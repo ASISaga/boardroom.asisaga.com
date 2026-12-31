@@ -4,6 +4,37 @@
 
 ---
 
+## Owner-surface requirement state
+
+This ledger describes the code in this repository against `owner-surface.md`.
+Partial means some behavior exists but does not satisfy the complete requirement.
+The older architecture descriptions below are historical, not evidence that
+the corresponding 5.0 owner views or integrations exist.
+
+| Requirement | State and evidence |
+|---|---|
+| WEB-1 | Partial: `agui-session.js`, `message-view.js` and `trace-view.js` show speech and turn information; the complete 5.0 owner event surface and prompt-exclusion guarantee are not established. |
+| WEB-2 | Partial: `board-status-model.js` and `agenda-panel.js` show some states in words; company time zone and currency formatting are not implemented across every view. |
+| WEB-3 | Partial: existing chat and panel controls have accessible labels; keyboard, contrast and narrow-screen coverage for every required view is absent. |
+| WEB5-1 | Partial: `resolution-model.js` displays the Mind resolution document's proposals, scores, weights, weighted scores, decision, tie-break flag and set-aside on a relayed resolution event; `resolution.contract.test.js` covers it. The complete Board escalation/history view and a working 5.0 relay are absent. The upstream Mind schema uses `decision` as a string and does not specify a separate resolved-proposal identifier or chair-words field. |
+| WEB5-3 | Partial: `board-status-model.js` and `trace-view.js` show legacy running and schedule information; the `off`/`on`/`paused` state and switch-on/resume controls are not implemented. |
+| WEB-4 | Missing: no delegation table editor. |
+| WEB-5 | Missing: no delegation preview. |
+| WEB-6 | Missing: no reasoned policy save or conflict comparison. |
+| WEB-7 | Missing: no delegation version history. |
+| WEB-8 | Missing: no effect-policy, purpose, path or product editors with those rules. |
+| WEB5-2 | Partial: `agenda-panel.js` no longer exposes a veto control, tested in `resolution.contract.test.js`; conversation-driven delegation and its editor/history are not implemented. Legacy veto client/model methods remain for compatibility, but are not invoked by the panel. |
+| WEB-9 | Missing: no on-demand operator prompt view; the absence of prompt text from all owner page data has not been established. |
+| WEB-10 | Missing: the existing AG-UI contract tests do not provide narrow/wide and keyboard tests or screenshots for every view. |
+| WEB-11 | Missing: no owner-response test against stored instruction texts and staging golden renders. |
+
+`npm run test:agui` runs the existing Node contract tests. `npm run validate`
+checks SCSS; compilation requires the theme mixins. The frontend consumes the
+AG-UI relay, not the Mind directly. The specified 5.0 relay and resolution
+producer are not yet available for an end-to-end resolution test.
+
+---
+
 ## Identity
 
 The Business Infinity application frontend — conversational Boardroom interface for AI-powered business governance. Jekyll static site deployed on GitHub Pages, backed by `boardroom` Azure Functions at `cloud.businessinfinity.asisaga.com`, consuming `mind.asisaga.com` MCP Apps for agent mind state and human governance.

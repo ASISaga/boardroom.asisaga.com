@@ -43,6 +43,16 @@ describe('WEB5-1 resolution', () => {
       /Chair's tie-break pick/);
   });
 
+  test('does not invent missing scores or an out-of-range set-aside', () => {
+    const text = resolutionText({
+      proposals: [{ seat: 'cfo', action: 'Act' }],
+      scores: [{ proposal: 0, seat: 'cfo' }],
+      set_aside: [{ proposal: 4, why: 'unknown' }],
+    });
+    assert.match(text, /score not reported, weight not reported/);
+    assert.doesNotMatch(text, /undefined|Set aside proposal 5/);
+  });
+
   test('routes a resolution through the existing note and keeps legacy events working', () => {
     const notes = [];
     const events = [];
