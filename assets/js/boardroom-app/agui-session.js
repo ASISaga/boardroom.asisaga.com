@@ -14,6 +14,7 @@ import {
     HISTORY_RETRY_PROP,
 } from './constants.js';
 import { LIVENESS_EVENT } from './liveness-model.js';
+import { resolutionText } from './resolution-model.js';
 
 export class AguiSession {
     /** @param {HTMLElement} app - The BoardroomApp host element. */
@@ -245,8 +246,11 @@ export class AguiSession {
             const who = value?.actor || 'Board member';
             text = `${who} — ${value?.position ?? 'position'}${value?.summary ? `: ${value.summary}` : ''}`;
         } else if (name === 'resolution') {
-            const body = typeof value === 'string' ? value : (value?.text || value?.summary || value?.decision || JSON.stringify(value));
-            text = `Resolution: ${body}`;
+            text = resolutionText(value);
+            if (!text) {
+                const body = typeof value === 'string' ? value : (value?.text || value?.summary || value?.decision || JSON.stringify(value));
+                text = `Resolution: ${body}`;
+            }
         } else if (name === 'state_conflict') {
             text = 'The boardroom state changed while deliberating; the latest decision may differ.';
             this.app.showToast('Boardroom state conflict detected', 'info');

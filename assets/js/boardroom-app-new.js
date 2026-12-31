@@ -61,7 +61,7 @@
  * - ChatLog (chat-log.js): system notes, log level, the board's event log
  *   by turn, and the separate browser-library (MSAL) log
  * - BoardroomChrome (boardroom-chrome.js): header/toolbar buttons, files
- * - AgendaPanel (agenda-panel.js): owner's agenda view, consent digest, veto
+ * - AgendaPanel (agenda-panel.js): owner's agenda view and consent digest
  */
 
 import ChatroomApp from '/assets/js/chatroom-app.js';
